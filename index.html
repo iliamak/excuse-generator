@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Генератор отмазок</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwindcss.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            bangers: ['Bangers', 'cursive'],
+            nunito: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            comic: {
+              yellow: '#FFD700',
+              red: '#FF3B3B',
+              black: '#1A1A1A',
+              blue: '#3B82F6',
+              orange: '#FF6B35',
+            }
+          },
+          boxShadow: {
+            'comic': '4px 4px 0px 0px #1A1A1A',
+            'comic-lg': '6px 6px 0px 0px #1A1A1A',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen font-nunito bg-comic-yellow relative overflow-x-hidden">
+
+  <!-- Halftone overlay -->
+  <div class="halftone-bg"></div>
+
+  <!-- Decorative elements -->
+  <div class="comic-burst comic-burst-1" aria-hidden="true">BAM!</div>
+  <div class="comic-burst comic-burst-2" aria-hidden="true">POW!</div>
+  <div class="comic-burst comic-burst-3" aria-hidden="true">WOW!</div>
+
+  <div class="relative z-10 max-w-2xl mx-auto px-4 py-8 md:py-12">
+
+    <!-- Header -->
+    <header class="text-center mb-8 md:mb-12">
+      <h1 class="font-bangers text-5xl md:text-7xl text-comic-black tracking-wide rotate-[-2deg] mb-2"
+          style="text-shadow: 3px 3px 0px #FF3B3B, 6px 6px 0px rgba(0,0,0,0.1);">
+        ГЕНЕРАТОР ОТМАЗОК
+      </h1>
+      <p class="font-nunito text-lg md:text-xl text-comic-black/70 font-semibold mt-2">
+        Когда правда — не вариант 😏
+      </p>
+    </header>
+
+    <!-- Controls -->
+    <div class="bg-white border-4 border-comic-black rounded-2xl shadow-comic-lg p-6 md:p-8 mb-6">
+
+      <label for="category-select" class="block font-bangers text-2xl text-comic-black mb-3">
+        Выбери ситуацию:
+      </label>
+
+      <select id="category-select"
+              class="w-full p-4 text-lg font-nunito font-semibold border-3 border-comic-black rounded-xl
+                     bg-white shadow-comic focus:outline-none focus:ring-4 focus:ring-comic-yellow
+                     appearance-none cursor-pointer"
+              style="border-width: 3px;">
+        <!-- Filled by app.js -->
+      </select>
+
+      <button id="generate-btn"
+              onclick="generateExcuse()"
+              class="w-full mt-5 p-4 font-bangers text-2xl text-white bg-comic-red border-3
+                     border-comic-black rounded-xl shadow-comic hover:translate-x-[2px]
+                     hover:translate-y-[2px] hover:shadow-none transition-all duration-150
+                     active:translate-x-[4px] active:translate-y-[4px] active:shadow-none
+                     disabled:opacity-50 disabled:cursor-not-allowed"
+              style="border-width: 3px;">
+        🎲 СГЕНЕРИРОВАТЬ ОТМАЗКУ
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading" class="hidden text-center py-8">
+      <div class="comic-spinner"></div>
+      <p class="font-bangers text-2xl text-comic-black mt-4 animate-pulse">Придумываю отмазку...</p>
+    </div>
+
+    <!-- Error -->
+    <div id="error" class="hidden bg-comic-red/10 border-4 border-comic-red rounded-2xl shadow-comic p-6 mb-6">
+      <p class="font-nunito text-lg font-bold text-comic-red" id="error-text"></p>
+    </div>
+
+    <!-- Result -->
+    <div id="result" class="hidden">
+      <!-- Speech bubble -->
+      <div class="speech-bubble bg-white border-4 border-comic-black rounded-2xl shadow-comic-lg p-6 md:p-8 mb-4 relative">
+        <p id="excuse-text" class="font-nunito text-lg md:text-xl leading-relaxed text-comic-black font-semibold"></p>
+
+        <!-- Rating bar -->
+        <div class="mt-6 pt-4 border-t-2 border-dashed border-comic-black/20">
+          <div class="flex items-center gap-3">
+            <span class="font-bangers text-lg text-comic-black whitespace-nowrap">Правдоподобность:</span>
+            <div class="flex-1 h-6 bg-gray-200 rounded-full border-2 border-comic-black overflow-hidden">
+              <div id="rating-bar" class="h-full rounded-full transition-all duration-700 ease-out"></div>
+            </div>
+            <span id="rating-value" class="font-bangers text-xl text-comic-black min-w-[3rem] text-right"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="flex flex-wrap gap-3 mb-4">
+        <button id="copy-btn" onclick="copyExcuse()"
+                class="flex-1 min-w-[140px] p-3 font-bangers text-lg text-comic-black bg-comic-yellow
+                       border-3 border-comic-black rounded-xl shadow-comic hover:translate-x-[2px]
+                       hover:translate-y-[2px] hover:shadow-none transition-all duration-150"
+                style="border-width: 3px;">
+          📋 Копировать
+        </button>
+        <button id="share-btn" onclick="shareExcuse()"
+                class="flex-1 min-w-[140px] p-3 font-bangers text-lg text-white bg-comic-blue
+                       border-3 border-comic-black rounded-xl shadow-comic hover:translate-x-[2px]
+                       hover:translate-y-[2px] hover:shadow-none transition-all duration-150"
+                style="border-width: 3px;">
+          📤 Поделиться
+        </button>
+      </div>
+
+      <!-- User feedback -->
+      <div id="feedback-block" class="bg-white/60 border-3 border-comic-black rounded-xl p-4 text-center"
+           style="border-width: 3px;">
+        <p class="font-bangers text-xl text-comic-black mb-3">Оцени отмазку:</p>
+        <div id="feedback-buttons" class="flex justify-center gap-4">
+          <button onclick="sendFeedback(true)"
+                  class="text-4xl hover:scale-125 transition-transform duration-150 cursor-pointer"
+                  title="Огонь!">👍</button>
+          <button onclick="sendFeedback(false)"
+                  class="text-4xl hover:scale-125 transition-transform duration-150 cursor-pointer"
+                  title="Не зашла">👎</button>
+        </div>
+        <p id="feedback-thanks" class="hidden font-nunito text-lg font-bold text-comic-black/60">
+          Спасибо за оценку! 🙏
+        </p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center mt-12 text-comic-black/40 font-nunito text-sm">
+      <p>Сделано с 😅 и Gemini AI</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

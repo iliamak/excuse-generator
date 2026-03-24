@@ -1,0 +1,123 @@
+/* === Halftone background === */
+.halftone-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.07;
+  background-image: radial-gradient(circle, #1A1A1A 1px, transparent 1px);
+  background-size: 12px 12px;
+  pointer-events: none;
+}
+
+/* === Comic burst decorations === */
+.comic-burst {
+  position: fixed;
+  font-family: 'Bangers', cursive;
+  color: #FF3B3B;
+  opacity: 0.08;
+  pointer-events: none;
+  z-index: 0;
+  user-select: none;
+}
+
+.comic-burst-1 {
+  top: 8%;
+  left: 5%;
+  font-size: 5rem;
+  transform: rotate(-15deg);
+}
+
+.comic-burst-2 {
+  top: 20%;
+  right: 3%;
+  font-size: 4rem;
+  transform: rotate(12deg);
+}
+
+.comic-burst-3 {
+  bottom: 15%;
+  left: 8%;
+  font-size: 4.5rem;
+  transform: rotate(-8deg);
+}
+
+@media (max-width: 640px) {
+  .comic-burst {
+    display: none;
+  }
+}
+
+/* === Speech bubble tail === */
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -20px;
+  left: 40px;
+  width: 0;
+  height: 0;
+  border-left: 20px solid transparent;
+  border-right: 20px solid transparent;
+  border-top: 20px solid #1A1A1A;
+}
+
+.speech-bubble::before {
+  content: '';
+  position: absolute;
+  bottom: -14px;
+  left: 43px;
+  width: 0;
+  height: 0;
+  border-left: 17px solid transparent;
+  border-right: 17px solid transparent;
+  border-top: 17px solid #ffffff;
+  z-index: 1;
+}
+
+/* === Custom select arrow === */
+#category-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%231A1A1A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 48px;
+}
+
+/* === Spinner === */
+.comic-spinner {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto;
+  border: 5px solid #1A1A1A;
+  border-top-color: #FF3B3B;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* === Rating bar colors === */
+.rating-low { background: linear-gradient(90deg, #FF3B3B, #FF6B35); }
+.rating-mid { background: linear-gradient(90deg, #FF6B35, #FFD700); }
+.rating-high { background: linear-gradient(90deg, #FFD700, #4ADE80); }
+
+/* === Button press feedback === */
+button:active {
+  transform: scale(0.97);
+}
+
+/* === Smooth appearance === */
+#result {
+  animation: slideUp 0.4s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
